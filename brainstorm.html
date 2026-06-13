@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masjid Platform — Brainstorm Session</title>
+  <style>
+    :root {
+      --green: #1a7a4a;
+      --green-light: #e8f5ee;
+      --green-mid: #2ea06a;
+      --gold: #c9a227;
+      --gold-light: #fdf8ec;
+      --text: #1a1a1a;
+      --text-muted: #555;
+      --border: #d0e8db;
+      --bg: #f7faf8;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* ── Language Switcher ── */
+    .lang-switcher {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      background: var(--white);
+      border: 2px solid var(--green);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      z-index: 999;
+    }
+    .lang-btn {
+      padding: 0.4rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--green);
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+    .lang-btn:hover { background: var(--green-light); }
+    .lang-btn.active {
+      background: var(--green);
+      color: white;
+    }
+
+    /* ── Language visibility ── */
+    body:not(.lang-ms) .lang-ms { display: none; }
+    body.lang-ms .lang-th { display: none; }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, var(--green) 0%, #0f5c37 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '☽';
+      position: absolute;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 6rem;
+      opacity: 0.12;
+    }
+    .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .header .subtitle { opacity: 0.9; margin-bottom: 1rem; }
+    .header .meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.85rem;
+      opacity: 0.85;
+      flex-wrap: wrap;
+    }
+    .header .meta span {
+      background: rgba(255,255,255,0.15);
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      color: #7a5c00;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-bar::before { content: '📍'; }
+
+    /* ── Section ── */
+    section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    section h2 {
+      font-size: 1.2rem;
+      color: var(--green);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--green-light);
+    }
+
+    /* ── Vision ── */
+    .vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+    .vision-card { background: var(--green-light); border-radius: 8px; padding: 1rem 1.25rem; }
+    .vision-card .label { font-size: 0.75rem; color: var(--green); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .vision-card .value { font-size: 1rem; font-weight: 600; margin-top: 0.2rem; }
+    .vision-desc { font-size: 0.95rem; color: var(--text-muted); }
+
+    /* ── Table ── */
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th {
+      background: var(--green);
+      color: white;
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    th:first-child { border-radius: 6px 0 0 0; }
+    th:last-child  { border-radius: 0 6px 0 0; }
+    td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: var(--green-light); }
+    tr:hover td { background: #d4ede0; }
+
+    /* ── Modules grid ── */
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+    .module-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; position: relative; }
+    .module-card .num {
+      position: absolute; top: -10px; left: 14px;
+      background: var(--green); color: white;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 0.1rem 0.5rem; border-radius: 10px;
+    }
+    .module-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--green); margin-bottom: 0.5rem; }
+    .module-card ul { list-style: none; padding: 0; font-size: 0.85rem; color: var(--text-muted); }
+    .module-card ul li::before { content: '· '; color: var(--green-mid); font-weight: bold; }
+
+    /* ── Permission colours ── */
+    .perm-full  { color: var(--green); font-weight: 700; }
+    .perm-read  { color: #2563eb; }
+    .perm-write { color: #7c3aed; }
+    .perm-edit  { color: var(--gold); font-weight: 600; }
+    .perm-self  { color: #0891b2; }
+    .perm-none  { color: #dc2626; }
+    .perm-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; font-size: 0.8rem; }
+
+    /* ── Asnaf tags ── */
+    .asnaf-tag { display: inline-block; background: var(--green-light); color: var(--green); font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.5rem; border-radius: 4px; }
+    .asnaf-extra { color: var(--gold) !important; }
+
+    /* ── SDLC ── */
+    .sdlc-list { list-style: none; }
+    .sdlc-list li { padding: 0.5rem 0; display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.95rem; }
+    .sdlc-list li.phase { font-weight: 700; padding-top: 0.75rem; }
+    .sdlc-list .sub { padding-left: 2rem; font-size: 0.88rem; color: var(--text-muted); }
+    .check-done {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; background: var(--green); color: white;
+      border-radius: 50%; font-size: 0.7rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .check-todo {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border: 2px solid #ccc;
+      border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+    }
+    .next-tag { color: var(--gold); font-weight: 700; }
+
+    /* ── Open Questions ── */
+    .q-list { list-style: none; }
+    .q-list li {
+      padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+      font-size: 0.9rem; display: flex; gap: 0.75rem; align-items: flex-start;
+    }
+    .q-list li:last-child { border-bottom: none; }
+    .q-list li::before {
+      content: '?'; background: var(--gold); color: white;
+      font-weight: 700; font-size: 0.7rem;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+
+    /* ── Footer ── */
+    .footer { text-align: center; font-size: 0.8rem; color: #aaa; margin-top: 1rem; }
+
+    @media (max-width: 640px) {
+      .vision-grid, .modules-grid { grid-template-columns: 1fr; }
+      section { padding: 1.25rem 1rem; }
+      table { font-size: 0.8rem; }
+      td, th { padding: 0.5rem 0.6rem; }
+    }
+  </style>
+</head>
+<body class="lang-th">
+
+<!-- Language Toggle -->
+<div class="lang-switcher">
+  <button class="lang-btn active" data-lang="th" onclick="setLang(this,'th')">TH</button>
+  <button class="lang-btn" data-lang="ms" onclick="setLang(this,'ms')">BM</button>
+</div>
+
+<div class="container">
+
+  <!-- ══════════════════════════════════════════
+       HEADER  (shared — bilingual inline)
+  ══════════════════════════════════════════ -->
+  <div class="header">
+    <h1>Masjid Platform</h1>
+    <p class="subtitle lang-th">Multi-tenant SaaS สำหรับบริหารจัดการมัสยิด</p>
+    <p class="subtitle lang-ms">Multi-tenant SaaS untuk Pengurusan Masjid</p>
+    <div class="meta">
+      <span>📅 2026-06-10</span>
+      <span>🔄 SDLC Phase 2 Complete</span>
+      <span>📋 Brainstorm Session</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       STATUS BAR
+  ══════════════════════════════════════════ -->
+  <div class="status-bar lang-th">
+    หยุดที่ Requirements Summary — ขั้นต่อไปคือ ER Diagram (Phase 3: System Design)
+  </div>
+  <div class="status-bar lang-ms">
+    Berhenti di Requirements Summary — Langkah seterusnya: ER Diagram (Fasa 3: Reka Bentuk Sistem)
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       VISION
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">🎯 Vision</h2>
+    <h2 class="lang-ms">🎯 Visi</h2>
+
+    <p class="vision-desc lang-th" style="margin-bottom:1rem;">
+      Multi-tenant SaaS platform สำหรับบริหารจัดการมัสยิด — มัสยิดแต่ละแห่ง register แล้วได้ workspace ของตัวเอง ไม่จำกัดจำนวน
+    </p>
+    <p class="vision-desc lang-ms" style="margin-bottom:1rem;">
+      Platform Multi-tenant SaaS untuk pengurusan masjid — setiap masjid boleh mendaftar dan mendapat ruang kerja tersendiri tanpa had bilangan.
+    </p>
+
+    <div class="vision-grid">
+      <div class="vision-card">
+        <div class="label">Platform Type</div>
+        <div class="value">🌐 Web App</div>
+      </div>
+      <div class="vision-card">
+        <div class="label">Business Model</div>
+        <div class="value">☁️ Multi-tenant SaaS</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ROLES
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">👥 User Roles</h2>
+    <h2 class="lang-ms">👥 Peranan Pengguna</h2>
+
+    <!-- Thai -->
+    <table class="lang-th">
+      <thead><tr><th>Role</th><th>คำอธิบาย</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Super Admin</strong></td><td>ผู้ดูแล platform ระดับสูงสุด</td></tr>
+        <tr><td><strong>อิหม่าม</strong></td><td>ผู้นำมัสยิด สิทธิ์เต็มในขอบเขตมัสยิดตัวเอง</td></tr>
+        <tr><td><strong>คณะกรรมการมัสยิด</strong></td><td>บริหารจัดการทั่วไป</td></tr>
+        <tr><td><strong>ผู้อำนวยการกองทุนฌาปนกิจ</strong></td><td>บริหาร Syarikat Mati</td></tr>
+        <tr><td><strong>เจ้าหน้าที่เก็บเงิน</strong></td><td>จัดการการเงิน / เก็บเงินกองทุน</td></tr>
+        <tr><td><strong>สมาชิกทั่วไป</strong></td><td>สมาชิกมัสยิดที่ลงทะเบียนแล้ว</td></tr>
+        <tr><td><strong>ประชาชนทั่วไป (Public)</strong></td><td>ดูข้อมูลสาธารณะเท่านั้น</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Malay -->
+    <table class="lang-ms">
+      <thead><tr><th>Peranan</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Super Admin</strong></td><td>Pentadbir platform peringkat tertinggi</td></tr>
+        <tr><td><strong>Imam</strong></td><td>Pemimpin masjid, akses penuh dalam skop masjid sendiri</td></tr>
+        <tr><td><strong>Jawatankuasa Masjid</strong></td><td>Pengurusan am masjid</td></tr>
+        <tr><td><strong>Pengarah Tabung Kematian</strong></td><td>Mentadbir Syarikat Mati</td></tr>
+        <tr><td><strong>Petugas Kutipan</strong></td><td>Menguruskan kewangan / kutipan tabung</td></tr>
+        <tr><td><strong>Ahli Biasa</strong></td><td>Ahli masjid yang telah mendaftar</td></tr>
+        <tr><td><strong>Orang Awam (Public)</strong></td><td>Lihat maklumat awam sahaja</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       MODULES
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">📦 Modules (7 ระบบ)</h2>
+    <h2 class="lang-ms">📦 Modul (7 Sistem)</h2>
+
+    <!-- Thai -->
+    <div class="modules-grid lang-th">
+      <div class="module-card">
+        <span class="num">01</span>
+        <h3>ทะเบียนประชากร</h3>
+        <ul>
+          <li>ข้อมูลส่วนตัว (ชื่อ, วันเกิด, ที่อยู่ ฯลฯ)</li>
+          <li>สถานะอิสลาม (8 Asnaf + เพิ่มเติม)</li>
+          <li>ประวัติครอบครัว</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">02</span>
+        <h3>สถานะอิสลาม</h3>
+        <ul>
+          <li>8 Asnaf ตามหลักซะกาต</li>
+          <li>ยาติม (เด็กกำพร้า)</li>
+          <li>อัรมาละห์ (แม่หม้าย / พ่อหม้าย)</li>
+          <li>OKU / ผู้พิการ</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">03</span>
+        <h3>การเงิน (Finance)</h3>
+        <ul>
+          <li>รายรับ-รายจ่ายมัสยิด</li>
+          <li>ซะกาต, ฟิตเราะห์</li>
+          <li>รายงานการเงิน (เปิดเผยสาธารณะ)</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">04</span>
+        <h3>ประชาสัมพันธ์</h3>
+        <ul>
+          <li>ประกาศ, ข่าวสาร, กิจกรรม</li>
+          <li>เปิดเผยต่อสาธารณะ</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">05</span>
+        <h3>กองทุนฌาปนกิจ (Syarikat Mati)</h3>
+        <ul>
+          <li>สมาชิก 3 ระดับ (ผอ. / เจ้าหน้าที่ / ทั่วไป)</li>
+          <li>จ่ายตามเหตุการณ์ (เสียชีวิต)</li>
+          <li>ประวัติการเก็บเงิน, การเคลม</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">06</span>
+        <h3>ทะเบียนสมรส / หย่าร้าง</h3>
+        <ul>
+          <li>บันทึกนิกะห์ (แต่งงาน)</li>
+          <li>บันทึกตอลาก / หย่าร้าง</li>
+          <li>เอกสารที่เกี่ยวข้อง</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">07</span>
+        <h3>ทะเบียนหลุมฝังศพ (Kubur)</h3>
+        <ul>
+          <li>แผนที่กุบูร (Visual map / กริด)</li>
+          <li>ข้อมูลผู้เสียชีวิตแต่ละหลุม</li>
+          <li>สถานะหลุม (ว่าง / ใช้งาน)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Malay -->
+    <div class="modules-grid lang-ms">
+      <div class="module-card">
+        <span class="num">01</span>
+        <h3>Daftar Penduduk</h3>
+        <ul>
+          <li>Maklumat peribadi (nama, tarikh lahir, alamat dll.)</li>
+          <li>Status Islam (8 Asnaf + tambahan)</li>
+          <li>Sejarah keluarga</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">02</span>
+        <h3>Status Islam</h3>
+        <ul>
+          <li>8 Asnaf mengikut zakat</li>
+          <li>Yatim (anak yatim)</li>
+          <li>Armalah (balu / duda)</li>
+          <li>OKU / Orang Kurang Upaya</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">03</span>
+        <h3>Kewangan (Finance)</h3>
+        <ul>
+          <li>Pendapatan-perbelanjaan masjid</li>
+          <li>Zakat, Fitrah</li>
+          <li>Laporan kewangan (dibuka kepada awam)</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">04</span>
+        <h3>Perhubungan Awam</h3>
+        <ul>
+          <li>Pengumuman, berita, aktiviti</li>
+          <li>Terbuka kepada orang awam</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">05</span>
+        <h3>Tabung Kematian (Syarikat Mati)</h3>
+        <ul>
+          <li>Ahli 3 peringkat (Pengarah / Petugas / Biasa)</li>
+          <li>Pembayaran mengikut kejadian (kematian)</li>
+          <li>Rekod kutipan, tuntutan</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">06</span>
+        <h3>Daftar Nikah &amp; Talak</h3>
+        <ul>
+          <li>Rekod nikah (perkahwinan)</li>
+          <li>Rekod talak / perceraian</li>
+          <li>Dokumen berkaitan</li>
+        </ul>
+      </div>
+      <div class="module-card">
+        <span class="num">07</span>
+        <h3>Daftar Kubur</h3>
+        <ul>
+          <li>Peta kubur (visual / grid)</li>
+          <li>Maklumat simati bagi setiap kubur</li>
+          <li>Status kubur (kosong / digunakan)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ISLAMIC STATUS — 8 ASNAF
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">🌙 สถานะอิสลาม — 8 Asnaf + เพิ่มเติม</h2>
+    <h2 class="lang-ms">🌙 Status Islam — 8 Asnaf + Tambahan</h2>
+
+    <!-- Thai -->
+    <table class="lang-th">
+      <thead><tr><th>สถานะ</th><th>ชื่ออาหรับ</th><th>ความหมาย</th></tr></thead>
+      <tbody>
+        <tr><td>ฟากิร</td><td><span class="asnaf-tag">Faqir</span></td><td>ยากจนมาก ไม่มีทรัพย์สิน</td></tr>
+        <tr><td>มิสกีน</td><td><span class="asnaf-tag">Miskin</span></td><td>จนแต่พอมีบ้าง</td></tr>
+        <tr><td>อามิล</td><td><span class="asnaf-tag">Amil</span></td><td>ผู้จัดการซะกาต</td></tr>
+        <tr><td>มุอัลลัฟ</td><td><span class="asnaf-tag">Muallaf</span></td><td>ผู้เพิ่งเข้ารับอิสลาม</td></tr>
+        <tr><td>ริกอบ</td><td><span class="asnaf-tag">Riqab</span></td><td>ผู้ถูกกดขี่ / แรงงานถูกเอารัดเอาเปรียบ</td></tr>
+        <tr><td>การิมีน</td><td><span class="asnaf-tag">Gharimin</span></td><td>ผู้มีหนี้สิน</td></tr>
+        <tr><td>ฟีซาบีลิลลาฮ์</td><td><span class="asnaf-tag">Fisabilillah</span></td><td>ผู้ต่อสู้เพื่ออิสลาม</td></tr>
+        <tr><td>อิบนุสบีล</td><td><span class="asnaf-tag">Ibnu Sabil</span></td><td>นักเดินทางที่ขัดสน</td></tr>
+        <tr><td>ยาติม</td><td><span class="asnaf-tag" style="color:var(--gold)">Yatim</span></td><td>เด็กกำพร้า</td></tr>
+        <tr><td>อัรมาละห์</td><td><span class="asnaf-tag" style="color:var(--gold)">Armalah</span></td><td>แม่หม้าย / พ่อหม้าย</td></tr>
+        <tr><td>OKU / ผู้พิการ</td><td><span class="asnaf-tag" style="color:var(--gold)">OKU</span></td><td>ผู้มีความต้องการพิเศษ</td></tr>
+      </tbody>
+    </table>
+    <p class="lang-th" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.75rem;">
+      * แถวสีทอง (ยาติม, อัรมาละห์, OKU) = นอกเหนือ 8 Asnaf ดั้งเดิม แต่สำคัญตามบริบทท้องถิ่น
+    </p>
+
+    <!-- Malay -->
+    <table class="lang-ms">
+      <thead><tr><th>Status</th><th>Nama Arab</th><th>Maksud</th></tr></thead>
+      <tbody>
+        <tr><td>Fakir</td><td><span class="asnaf-tag">Faqir</span></td><td>Sangat miskin, tiada harta langsung</td></tr>
+        <tr><td>Miskin</td><td><span class="asnaf-tag">Miskin</span></td><td>Miskin tetapi ada sedikit</td></tr>
+        <tr><td>Amil</td><td><span class="asnaf-tag">Amil</span></td><td>Pengurus zakat</td></tr>
+        <tr><td>Mualaf</td><td><span class="asnaf-tag">Muallaf</span></td><td>Orang yang baru memeluk Islam</td></tr>
+        <tr><td>Riqab</td><td><span class="asnaf-tag">Riqab</span></td><td>Orang yang ditindas / buruh yang dieksploitasi</td></tr>
+        <tr><td>Gharimin</td><td><span class="asnaf-tag">Gharimin</span></td><td>Orang yang berhutang</td></tr>
+        <tr><td>Fisabilillah</td><td><span class="asnaf-tag">Fisabilillah</span></td><td>Orang yang berjuang di jalan Allah</td></tr>
+        <tr><td>Ibnu Sabil</td><td><span class="asnaf-tag">Ibnu Sabil</span></td><td>Musafir yang kekurangan</td></tr>
+        <tr><td>Yatim</td><td><span class="asnaf-tag" style="color:var(--gold)">Yatim</span></td><td>Anak yatim</td></tr>
+        <tr><td>Armalah</td><td><span class="asnaf-tag" style="color:var(--gold)">Armalah</span></td><td>Balu / Duda</td></tr>
+        <tr><td>OKU</td><td><span class="asnaf-tag" style="color:var(--gold)">OKU</span></td><td>Orang Kurang Upaya</td></tr>
+      </tbody>
+    </table>
+    <p class="lang-ms" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.75rem;">
+      * Warna emas (Yatim, Armalah, OKU) = di luar 8 Asnaf asal, tetapi penting mengikut konteks tempatan
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       PERMISSION MATRIX
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">🔐 Permission Matrix</h2>
+    <h2 class="lang-ms">🔐 Matriks Kebenaran</h2>
+
+    <!-- Thai -->
+    <table class="lang-th">
+      <thead>
+        <tr><th>Module</th><th>Public</th><th>สมาชิก</th><th>กรรมการ</th><th>อิหม่าม</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>ทะเบียนประชากร</strong></td><td><span class="perm-none">✗</span></td><td><span class="perm-self">ดูตัวเอง</span></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-full">เต็ม</span></td></tr>
+        <tr><td><strong>การเงินมัสยิด</strong></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-edit">แก้ไข</span></td><td><span class="perm-full">เต็ม</span></td></tr>
+        <tr><td><strong>ประชาสัมพันธ์</strong></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-write">เขียน</span></td><td><span class="perm-full">เต็ม</span></td></tr>
+        <tr><td><strong>Syarikat Mati</strong></td><td><span class="perm-none">✗</span></td><td><span class="perm-self">ดูตัวเอง</span></td><td><span class="perm-edit">แก้ไข</span></td><td><span class="perm-full">เต็ม</span></td></tr>
+        <tr><td><strong>ทะเบียนสมรส/หย่า</strong></td><td><span class="perm-none">✗</span></td><td><span class="perm-self">ดูตัวเอง</span></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-full">เต็ม</span></td></tr>
+        <tr><td><strong>แผนที่กุบูร</strong></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-read">อ่าน</span></td><td><span class="perm-edit">แก้ไข</span></td><td><span class="perm-full">เต็ม</span></td></tr>
+      </tbody>
+    </table>
+    <div class="perm-legend lang-th">
+      <span><span class="perm-full">■</span> เต็ม = CRUD ทั้งหมด</span>
+      <span><span class="perm-edit">■</span> แก้ไข = Create + Edit</span>
+      <span><span class="perm-write">■</span> เขียน = Create only</span>
+      <span><span class="perm-read">■</span> อ่าน = Read only</span>
+      <span><span class="perm-self">■</span> ดูตัวเอง = Read own record</span>
+      <span><span class="perm-none">■</span> ✗ = ไม่มีสิทธิ์</span>
+    </div>
+
+    <!-- Malay -->
+    <table class="lang-ms">
+      <thead>
+        <tr><th>Modul</th><th>Awam</th><th>Ahli</th><th>Jawatankuasa</th><th>Imam</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Daftar Penduduk</strong></td><td><span class="perm-none">✗</span></td><td><span class="perm-self">Rekod sendiri</span></td><td><span class="perm-read">Baca</span></td><td><span class="perm-full">Penuh</span></td></tr>
+        <tr><td><strong>Kewangan Masjid</strong></td><td><span class="perm-read">Baca</span></td><td><span class="perm-read">Baca</span></td><td><span class="perm-edit">Edit</span></td><td><span class="perm-full">Penuh</span></td></tr>
+        <tr><td><strong>Perhubungan Awam</strong></td><td><span class="perm-read">Baca</span></td><td><span class="perm-read">Baca</span></td><td><span class="perm-write">Tulis</span></td><td><span class="perm-full">Penuh</span></td></tr>
+        <tr><td><strong>Syarikat Mati</strong></td><td><span class="perm-none">✗</span></td><td><span class="perm-self">Rekod sendiri</span></td><td><span class="perm-edit">Edit</span></td><td><span class="perm-full">Penuh</span></td></tr>
+        <tr><td><strong>Daftar Nikah/Talak</strong></td><td><span class="perm-none">✗</span></td><td><span class="perm-self">Rekod sendiri</span></td><td><span class="perm-read">Baca</span></td><td><span class="perm-full">Penuh</span></td></tr>
+        <tr><td><strong>Peta Kubur</strong></td><td><span class="perm-read">Baca</span></td><td><span class="perm-read">Baca</span></td><td><span class="perm-edit">Edit</span></td><td><span class="perm-full">Penuh</span></td></tr>
+      </tbody>
+    </table>
+    <div class="perm-legend lang-ms">
+      <span><span class="perm-full">■</span> Penuh = CRUD penuh</span>
+      <span><span class="perm-edit">■</span> Edit = Create + Edit</span>
+      <span><span class="perm-write">■</span> Tulis = Create sahaja</span>
+      <span><span class="perm-read">■</span> Baca = Read sahaja</span>
+      <span><span class="perm-self">■</span> Rekod Sendiri = Baca rekod sendiri</span>
+      <span><span class="perm-none">■</span> ✗ = Tiada akses</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SDLC PROGRESS
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">📊 SDLC Progress</h2>
+    <h2 class="lang-ms">📊 Kemajuan SDLC</h2>
+
+    <!-- Thai -->
+    <ul class="sdlc-list lang-th">
+      <li class="phase"><span class="check-done">✓</span><span>Phase 1: Planning — Vision &amp; Scope</span></li>
+      <li class="phase"><span class="check-done">✓</span><span>Phase 2: Requirements — Modules, Roles, Permissions</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Phase 3: System Design</span></li>
+      <li class="sub"><span class="check-todo" style="width:16px;height:16px;"></span><span>ER Diagram / Data Model &nbsp;<span class="next-tag">← ขั้นต่อไป</span></span></li>
+      <li class="sub"><span class="check-todo" style="width:16px;height:16px;"></span><span>System Architecture &amp; Tech Stack</span></li>
+      <li class="sub"><span class="check-todo" style="width:16px;height:16px;"></span><span>UI/UX Wireframe</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Phase 4: Implementation</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Phase 5: Testing</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Phase 6: Deployment</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Phase 7: Maintenance</span></li>
+    </ul>
+
+    <!-- Malay -->
+    <ul class="sdlc-list lang-ms">
+      <li class="phase"><span class="check-done">✓</span><span>Fasa 1: Perancangan — Visi &amp; Skop</span></li>
+      <li class="phase"><span class="check-done">✓</span><span>Fasa 2: Keperluan — Modul, Peranan, Kebenaran</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Fasa 3: Reka Bentuk Sistem</span></li>
+      <li class="sub"><span class="check-todo" style="width:16px;height:16px;"></span><span>ER Diagram / Model Data &nbsp;<span class="next-tag">← Langkah seterusnya</span></span></li>
+      <li class="sub"><span class="check-todo" style="width:16px;height:16px;"></span><span>Seni Bina Sistem &amp; Tech Stack</span></li>
+      <li class="sub"><span class="check-todo" style="width:16px;height:16px;"></span><span>UI/UX Wireframe</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Fasa 4: Pelaksanaan</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Fasa 5: Pengujian</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Fasa 6: Penggunaan</span></li>
+      <li class="phase"><span class="check-todo"></span><span>Fasa 7: Penyelenggaraan</span></li>
+    </ul>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       OPEN QUESTIONS
+  ══════════════════════════════════════════ -->
+  <section>
+    <h2 class="lang-th">❓ คำถามที่ยังเปิดอยู่</h2>
+    <h2 class="lang-ms">❓ Soalan Terbuka</h2>
+
+    <!-- Thai -->
+    <ul class="q-list lang-th">
+      <li>Tech stack ยังไม่ได้กำหนด</li>
+      <li>Multi-tenant strategy — schema-per-tenant vs row-level isolation?</li>
+      <li>แผนที่กุบูร — grid-based, SVG map, หรือ GIS?</li>
+      <li>ระบบ Notification — SMS, Line, Email?</li>
+    </ul>
+
+    <!-- Malay -->
+    <ul class="q-list lang-ms">
+      <li>Tech stack belum ditentukan</li>
+      <li>Strategi multi-tenant — schema-per-tenant vs row-level isolation?</li>
+      <li>Peta kubur — grid-based, SVG map, atau GIS?</li>
+      <li>Sistem notifikasi — SMS, Line, Email?</li>
+    </ul>
+  </section>
+
+  <p class="footer">Generated 2026-06-10 · Masjid Platform Brainstorm</p>
+
+</div>
+
+<script>
+  function setLang(btn, lang) {
+    document.body.className = 'lang-' + lang;
+    document.querySelectorAll('.lang-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.documentElement.lang = lang === 'ms' ? 'ms' : 'th';
+  }
+</script>
+
+</body>
+</html>
